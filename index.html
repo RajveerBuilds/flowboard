@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flowboard - Task Board</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5fa;
+            color: #17243b;
+            font: 15px/1.5 system-ui, sans-serif
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        header {
+            background: #173f77;
+            color: white;
+            padding: 20px max(24px, calc((100vw - 1200px)/2));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin: 0;
+            letter-spacing: -.04em
+        }
+
+        header p {
+            margin: 2px 0 0;
+            color: #c4d8f6
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 28px 24px 60px
+        }
+
+        .intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .intro h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -.03em
+        }
+
+        .intro p,
+        .muted {
+            color: #60728c;
+            margin: 4px 0 0
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #dce5f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 8px 24px #1d355711
+        }
+
+        .panel h3 {
+            margin: 0 0 12px;
+            font-size: 17px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr auto;
+            gap: 12px;
+            align-items: end
+        }
+
+        label {
+            display: block;
+            color: #435672;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        input,
+        select {
+            width: 100%;
+            margin-top: 5px;
+            padding: 10px 12px;
+            border: 1px solid #cbd6e4;
+            border-radius: 8px;
+            background: white;
+            color: #17243b
+        }
+
+        input:focus,
+        select:focus,
+        button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px
+        }
+
+        .primary {
+            background: #2463c5;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: 700
+        }
+
+        .secondary {
+            background: #edf3fa;
+            color: #23476e;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0 16px
+        }
+
+        .toolbar input {
+            margin: 0;
+            max-width: 380px
+        }
+
+        .toolbar select {
+            margin: 0;
+            max-width: 170px
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px
+        }
+
+        .column {
+            background: #e5edf7;
+            border-radius: 14px;
+            padding: 14px;
+            min-height: 240px
+        }
+
+        .column h3 {
+            margin: 0 0 14px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px
+        }
+
+        .count {
+            background: #d3e1f2;
+            color: #385779;
+            border-radius: 99px;
+            padding: 1px 9px
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dbe5f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px #1d35570c;
+            overflow-wrap: anywhere
+        }
+
+        .card h4 {
+            margin: 8px 0 4px;
+            font-size: 16px
+        }
+
+        .card p {
+            color: #5d708b;
+            margin: 0 0 12px
+        }
+
+        .badge {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: .06em;
+            background: #e8f1ff;
+            color: #2456a2;
+            border-radius: 99px;
+            padding: 4px 8px
+        }
+
+        .badge.high {
+            background: #fff0e7;
+            color: #a83c10
+        }
+
+        .badge.low {
+            background: #e7f7ef;
+            color: #187749
+        }
+
+        .card select {
+            margin: 0 0 10px
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px
+        }
+
+        .actions button {
+            border: 0;
+            background: #edf3fa;
+            color: #274c7b;
+            border-radius: 6px;
+            padding: 7px 10px
+        }
+
+        .actions .delete {
+            color: #a33b39;
+            background: #fff0ef
+        }
+
+        .empty {
+            color: #72839a;
+            font-size: 13px;
+            border: 1px dashed #b9cadf;
+            border-radius: 8px;
+            padding: 16px
+        }
+
+        .note {
+            font-size: 12px;
+            color: #6c7e96;
+            margin-top: 20px
+        }
+
+        @media(max-width:750px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .board {
+                grid-template-columns: 1fr
+            }
+
+            .intro {
+                align-items: start;
+                flex-direction: column
+            }
+
+            header {
+                padding: 18px 24px
+            }
+        }
+
+        @media(max-width:480px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .toolbar {
+                flex-direction: column
+            }
+
+            .toolbar select {
+                max-width: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>Flowboard</h1>
+            <p>A Trello-inspired task board</p>
+        </div><strong id="summary" aria-live="polite"></strong>
+    </header>
+    <main>
+        <section class="intro">
+            <div>
+                <h2>Keep work moving.</h2>
+                <p>Plan, prioritize and move tasks from idea to done.</p>
+            </div><span class="muted">Personal workspace / Local demo</span>
+        </section>
+        <section class="panel" aria-labelledby="formHeading">
+            <h3 id="formHeading">Add a task</h3>
+            <form id="taskForm" class="form-grid"><label>Title<input id="title" maxlength="80" required
+                        placeholder="What needs doing?"></label><label>Description<input id="description"
+                        maxlength="160" placeholder="Add a short note"></label><label>Priority<select id="priority">
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Low</option>
+                    </select></label>
+                <div><button class="primary" id="submit" type="submit">Add task</button> <button class="secondary"
+                        id="cancel" type="button" hidden>Cancel</button></div>
+            </form>
+        </section>
+        <div class="toolbar"><input id="search" type="search" aria-label="Search tasks"
+                placeholder="Search tasks..."><select id="filter" aria-label="Filter by priority">
+                <option value="All">All priorities</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+            </select></div>
+        <section id="board" class="board" aria-label="Task board"></section>
+        <p class="note">Demo data stays in this browser on this device. No account or server required.</p>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        const columns = ['To do', 'In progress', 'Done'];
+        const key = 'flowboard-v1';
+        const sample = [{ id: 'a1', title: 'Plan the next release', description: 'Break the work into small steps.', priority: 'High', status: 'To do' }, { id: 'b2', title: 'Design the dashboard', description: 'Explore a clear layout.', priority: 'Medium', status: 'In progress' }, { id: 'c3', title: 'Set up the project', description: 'Create the initial structure.', priority: 'Low', status: 'Done' }];
+        let tasks;
+        try { const saved = localStorage.getItem(key); tasks = saved ? JSON.parse(saved) : sample; if (!Array.isArray(tasks)) tasks = sample; } catch { tasks = sample; }
+        let editing = null;
+        function store() { try { localStorage.setItem(key, JSON.stringify(tasks)); } catch { document.querySelector('.note').textContent = 'Storage is unavailable. Changes will last only for this session.'; } }
+        function esc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+        function card(t) { const options = columns.map(c => `<option${c === t.status ? ' selected' : ''}>${c}</option>`).join(''); return `<article class="card"><span class="badge ${esc(t.priority.toLowerCase())}">${esc(t.priority)}</span><h4>${esc(t.title)}</h4><p>${esc(t.description || 'No description')}</p><label>Move to<select data-id="${esc(t.id)}" aria-label="Move ${esc(t.title)}">${options}</select></label><div class="actions"><button type="button" data-action="edit" data-id="${esc(t.id)}">Edit</button><button type="button" class="delete" data-action="delete" data-id="${esc(t.id)}">Delete</button></div></article>`; }
+        function render() { const query = $('search').value.trim().toLowerCase(); const priority = $('filter').value; const visible = tasks.filter(t => (t.title + ' ' + t.description).toLowerCase().includes(query) && (priority === 'All' || t.priority === priority)); $('summary').textContent = `${tasks.length} tasks / ${tasks.filter(t => t.status === 'Done').length} done`; $('board').innerHTML = columns.map(status => { const items = visible.filter(t => t.status === status); return `<div class="column"><h3>${status}<span class="count">${items.length}</span></h3>${items.length ? items.map(card).join('') : '<div class="empty">No tasks here yet.</div>'}</div>`; }).join(''); }
+        function resetForm() { $('taskForm').reset(); editing = null; $('formHeading').textContent = 'Add a task'; $('submit').textContent = 'Add task'; $('cancel').hidden = true; }
+        $('taskForm').addEventListener('submit', e => { e.preventDefault(); const title = $('title').value.trim(); if (!title) { alert('Please enter a title.'); $('title').focus(); return; } const data = { title, description: $('description').value.trim(), priority: $('priority').value }; if (editing !== null) { const task = tasks.find(t => t.id === editing); if (task) Object.assign(task, data); } else { tasks.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ...data, status: 'To do' }); } store(); resetForm(); render(); });
+        $('board').addEventListener('change', e => { if (e.target.tagName !== 'SELECT') return; const task = tasks.find(t => t.id === e.target.dataset.id); if (task && columns.includes(e.target.value)) { task.status = e.target.value; store(); render(); } });
+        $('board').addEventListener('click', e => { const button = e.target.closest('button[data-action]'); if (!button) return; const task = tasks.find(t => t.id === button.dataset.id); if (!task) return; if (button.dataset.action === 'edit') { editing = task.id; $('title').value = task.title; $('description').value = task.description; $('priority').value = task.priority; $('formHeading').textContent = 'Edit task'; $('submit').textContent = 'Save changes'; $('cancel').hidden = false; $('title').focus(); } else if (button.dataset.action === 'delete' && confirm('Delete this task?')) { tasks = tasks.filter(t => t.id !== task.id); if (editing === task.id) resetForm(); store(); render(); } });
+        $('cancel').addEventListener('click', resetForm);
+        $('search').addEventListener('input', render);
+        $('filter').addEventListener('change', render);
+        render();
+    </script>
+</body>
+
+</html>
